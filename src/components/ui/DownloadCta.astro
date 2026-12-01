@@ -1,0 +1,43 @@
+---
+import type { DownloadCta } from "@/lib/release-cta";
+
+interface Props {
+  cta: DownloadCta;
+  class?: string;
+  compactLabel?: string;
+}
+
+const { cta, class: className = "", compactLabel } = Astro.props;
+---
+
+{
+  cta.kind === "link" ? (
+    <a href={cta.href} data-download-cta="link" class={className}>
+      <svg viewBox="0 0 16 16" fill="none" class="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+        <path
+          d="M8 2.5v7.5M4.75 6.75 8 10l3.25-3.25M3 13h10"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      {compactLabel ? (
+        <>
+          <span class="sm:hidden">{compactLabel}</span>
+          <span class="hidden sm:inline">{cta.label}</span>
+        </>
+      ) : (
+        <span>{cta.label}</span>
+      )}
+    </a>
+  ) : (
+    <span
+      data-download-cta="coming-soon"
+      aria-disabled="true"
+      class={`${className} cursor-default opacity-80`}
+    >
+      <span>{cta.label}</span>
+    </span>
+  )
+}

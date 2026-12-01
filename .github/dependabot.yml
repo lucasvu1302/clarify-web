@@ -1,0 +1,72 @@
+# Dependabot opens grouped pull requests into develop (the default branch, so target-branch is omitted and security
+# updates remain active) once a week, for a release at least three days old; security updates are not delayed:
+# - npm: package.json and pnpm-lock.yaml. Minor and patch updates come in one pull request per dependency type, and
+#   each major update in its own.
+# - docker: the Dockerfile's base images, pinned by digest. node stays on the 24 line that CI runs
+#   (.github/workflows/ci.yml), so a new Node.js major is a change of its own.
+# - github-actions: the SHA-pinned actions in .github/workflows.
+# pnpm itself (packageManager in package.json, which corepack reads) is not a dependency Dependabot reads: move it by
+# hand.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: build
+      include: scope
+    labels:
+      - dependencies
+    groups:
+      production:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
+      development:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      include: scope
+    labels:
+      - dependencies
+    ignore:
+      - dependency-name: node
+        update-types:
+          - version-update:semver-major
+    groups:
+      docker:
+        patterns:
+          - "*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+      include: scope
+    labels:
+      - dependencies
+    groups:
+      github-actions:
+        patterns:
+          - "*"

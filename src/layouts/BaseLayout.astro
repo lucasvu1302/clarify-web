@@ -1,0 +1,155 @@
+---
+import SiteFooter from "@/components/layout/SiteFooter.astro";
+import SiteHeader from "@/components/layout/SiteHeader.astro";
+import { GsapMotionEnhancerIsland } from "@/components/ui/GsapMotionEnhancerIsland";
+import { getProductConfig } from "@/data";
+import type { Locale } from "@/data/schema";
+import { buildPageSeoMeta, buildShareImage } from "@/lib/seo";
+import "@/styles/global.css";
+
+interface Props {
+  locale: Locale;
+  pathname: string;
+  title: string;
+  description: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+  /** A feature page passes its slug and title; every other page shares the hero poster. */
+  shareImage?: { slug?: string; alt?: string };
+}
+
+const { locale, pathname, title, description, noindex = false, jsonLd, shareImage } = Astro.props;
+const meta = buildPageSeoMeta({ locale, pathname, title, description, noindex });
+const image = buildShareImage({ locale, slug: shareImage?.slug, alt: shareImage?.alt });
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <meta name="robots" content={meta.robots} />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    {meta.canonicalUrl && <link rel="canonical" href={meta.canonicalUrl} />}
+    {
+      meta.alternates && (
+        <>
+          <link rel="alternate" hreflang="vi" href={meta.alternates.vi} />
+          <link rel="alternate" hreflang="en" href={meta.alternates.en} />
+          <link
+            rel="alternate"
+            hreflang="x-default"
+            href={meta.alternates.xDefault}
+          />
+        </>
+      )
+    }
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={meta.siteName} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    {meta.canonicalUrl && <meta property="og:url" content={meta.canonicalUrl} />}
+    <meta property="og:locale" content={meta.ogLocale} />
+    <meta property="og:locale:alternate" content={meta.ogAlternateLocale} />
+    <meta property="og:image" content={image.url} />
+    <meta property="og:image:type" content={image.type} />
+    <meta property="og:image:width" content={String(image.width)} />
+    <meta property="og:image:height" content={String(image.height)} />
+    <meta property="og:image:alt" content={image.alt} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={meta.title} />
+    <meta name="twitter:description" content={meta.description} />
+    <meta name="twitter:image" content={image.url} />
+    <meta name="twitter:image:alt" content={image.alt} />
+
+    {
+      jsonLd && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")}
+        />
+      )
+    }
+  </head>
+  <body class="flex min-h-screen flex-col selection:bg-[#0071E3]/18 selection:text-[#0071E3]">
+    <a href="#main" class="clarify-skip-link">{getProductConfig(locale).labels.skipToContentLabel}</a>
+    <SiteHeader locale={locale} pathname={pathname} />
+    <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
+      <slot />
+    </main>
+    <SiteFooter locale={locale} pathname={pathname} />
+    <GsapMotionEnhancerIsland client:idle />
+
+    <script is:inline>
+      (() => {
+        const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const root = document.documentElement;
+        const nodes = Array.from(document.querySelectorAll("[data-reveal]"));
+
+        const revealAll = () => {
+          root.classList.remove("clarify-motion-ready");
+          for (const el of nodes) {
+            el.classList.add("is-visible");
+          }
+        };
+
+        if (!media.matches && "IntersectionObserver" in window && nodes.length > 0) {
+          root.classList.add("clarify-motion-ready");
+          const viewportCutoff = window.innerHeight * 0.94;
+          const observer = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("is-visible");
+                  observer.unobserve(entry.target);
+                }
+              }
+            },
+            { threshold: 0.08, rootMargin: "0px 0px -32px 0px" },
+          );
+
+          for (const el of nodes) {
+            if (el.getBoundingClientRect().top < viewportCutoff) {
+              el.classList.add("is-visible");
+            } else {
+              observer.observe(el);
+            }
+          }
+
+          media.addEventListener("change", (event) => {
+            if (event.matches) {
+              observer.disconnect();
+              revealAll();
+            }
+          });
+        }
+
+        let rafId = 0;
+        document.addEventListener(
+          "pointermove",
+          (event) => {
+            if (root.hasAttribute("data-gsap-active")) return;
+            const target = event.target;
+            if (!(target instanceof Element)) return;
+            const card = target.closest(".clarify-bento-card");
+            if (!(card instanceof HTMLElement) || rafId) return;
+            const clientX = event.clientX;
+            const clientY = event.clientY;
+            rafId = window.requestAnimationFrame(() => {
+              rafId = 0;
+              const rect = card.getBoundingClientRect();
+              card.style.setProperty("--card-mouse-x", `${Math.round(clientX - rect.left)}px`);
+              card.style.setProperty("--card-mouse-y", `${Math.round(clientY - rect.top)}px`);
+            });
+          },
+          { passive: true },
+        );
+      })();
+    </script>
+  </body>
+</html>

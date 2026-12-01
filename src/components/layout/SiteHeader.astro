@@ -1,0 +1,200 @@
+---
+import DownloadCta from "@/components/ui/DownloadCta.astro";
+import { getProductConfig } from "@/data";
+import type { Locale } from "@/data/schema";
+import { resolveDownloadCta, resolveSourceUrl } from "@/lib/release-cta";
+
+interface Props {
+  locale: Locale;
+  pathname: string;
+}
+
+const { locale, pathname } = Astro.props;
+const config = getProductConfig(locale);
+const cleanPath =
+  !pathname || pathname === "/" ? "" : pathname.replace(/\/+$/, "");
+const otherLocale = locale === "vi" ? "en" : "vi";
+const otherHref = `/${otherLocale}${cleanPath}`;
+const compactDownloadLabel = locale === "vi" ? "Tải về" : "Download";
+const downloadCta = resolveDownloadCta(
+  config.release,
+  config.labels.navDownload,
+  config.labels.comingSoonLabel,
+);
+const sourceUrl = resolveSourceUrl(config.release);
+---
+
+<header class="sticky top-0 z-40 px-3 pt-3 sm:px-4 sm:pt-3.5">
+  <nav
+    data-sticky-header="true"
+    aria-label={locale === "vi" ? "Điều hướng chính" : "Primary"}
+    class="clarify-header-pill mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full border border-black/[0.08] bg-white/90 px-3 py-2 shadow-[0_12px_32px_rgba(15,23,42,0.06)] backdrop-blur-2xl sm:gap-3 sm:px-4 sm:py-2.5"
+  >
+    <a
+      href={`/${locale}`}
+      class="group inline-flex shrink-0 items-center gap-2 text-sm font-semibold tracking-tight text-[#1d1d1f] sm:gap-2.5"
+    >
+      <img
+        src="/icon.svg"
+        alt="Clarify"
+        width="28"
+        height="28"
+        class="h-7 w-7 shrink-0 rounded-[8px] shadow-xs"
+      />
+      <span>{config.productName}</span>
+      <span
+        class="hidden rounded-full border border-black/[0.08] bg-[#f5f5f7] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[#515154] sm:inline-block"
+      >
+        v{config.version}
+      </span>
+    </a>
+
+    <div class="hidden items-center gap-6 text-[13px] font-medium text-[#515154] lg:flex">
+      <a
+        href={`/${locale}/features`}
+        class="transition hover:text-[#1d1d1f]"
+      >
+        {config.labels.navFeatures}
+      </a>
+      <a href={`/${locale}#safety`} class="transition hover:text-[#1d1d1f]">
+        {config.labels.navSafety}
+      </a>
+      <a href={`/${locale}#ecosystem`} class="transition hover:text-[#1d1d1f]">
+        {config.labels.navEcosystem}
+      </a>
+      <a href={`/${locale}#faq`} class="transition hover:text-[#1d1d1f]">
+        FAQ
+      </a>
+    </div>
+
+    <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+      {
+        sourceUrl && (
+          <a
+            href={sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden rounded-full border border-black/10 bg-[#f5f5f7] px-3 py-1.5 text-xs font-medium text-[#1d1d1f] transition hover:border-black/20 hover:bg-white lg:inline-flex"
+          >
+            GitHub
+          </a>
+        )
+      }
+      <a
+        href={otherHref}
+        hreflang={otherLocale}
+        lang={otherLocale}
+        aria-label={otherLocale === "en" ? "English (EN)" : "Tiếng Việt (VI)"}
+        class="inline-flex shrink-0 items-center rounded-full border border-black/10 bg-[#f5f5f7] px-2.5 py-1.5 text-xs font-semibold tracking-wider text-[#1d1d1f] uppercase transition hover:border-[#0071E3]/40 hover:text-[#0071E3] sm:px-3"
+      >
+        {otherLocale === "en" ? "EN" : "VI"}
+      </a>
+      <DownloadCta
+        cta={downloadCta}
+        compactLabel={downloadCta.kind === "link" ? compactDownloadLabel : undefined}
+        class={`clarify-btn-primary shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap sm:px-4 ${
+          downloadCta.kind === "link" ? "inline-flex" : "hidden sm:inline-flex"
+        }`}
+      />
+
+      <details data-mobile-nav="true" class="clarify-mobile-menu relative shrink-0 lg:hidden">
+        <summary
+          aria-label={locale === "vi" ? "Mở trình đơn điều hướng" : "Toggle navigation menu"}
+          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-[#f5f5f7] text-[#1d1d1f] transition hover:border-black/20 hover:bg-white"
+        >
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            class="h-4 w-4"
+            aria-hidden="true"
+          >
+            <path
+              d="M3.5 6H16.5M3.5 10H16.5M3.5 14H16.5"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            />
+          </svg>
+        </summary>
+
+        <div class="absolute right-0 mt-3 w-56 rounded-2xl border border-black/10 bg-white/98 p-2 text-xs font-semibold text-[#1d1d1f] shadow-[0_20px_48px_rgba(15,23,42,0.18)] backdrop-blur-2xl">
+          <a
+            href={`/${locale}/features`}
+            class="block rounded-xl px-3.5 py-2.5 transition hover:bg-[#f5f5f7] hover:text-[#0071E3]"
+          >
+            {config.labels.navFeatures}
+          </a>
+          <a
+            href={`/${locale}#safety`}
+            class="block rounded-xl px-3.5 py-2.5 transition hover:bg-[#f5f5f7] hover:text-[#0071E3]"
+          >
+            {config.labels.navSafety}
+          </a>
+          <a
+            href={`/${locale}#ecosystem`}
+            class="block rounded-xl px-3.5 py-2.5 transition hover:bg-[#f5f5f7] hover:text-[#0071E3]"
+          >
+            {config.labels.navEcosystem}
+          </a>
+          <a
+            href={`/${locale}#faq`}
+            class="block rounded-xl px-3.5 py-2.5 transition hover:bg-[#f5f5f7] hover:text-[#0071E3]"
+          >
+            FAQ
+          </a>
+          {
+            sourceUrl && (
+              <a
+                href={sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-1 flex items-center justify-between rounded-xl border-t border-black/[0.06] px-3.5 py-2.5 text-[#515154] transition hover:bg-[#f5f5f7] hover:text-[#1d1d1f]"
+              >
+                <span>GitHub</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            )
+          }
+        </div>
+      </details>
+    </div>
+  </nav>
+</header>
+
+<script is:inline>
+  (() => {
+    const syncHeaderElevation = () => {
+      const nav = document.querySelector("[data-sticky-header]");
+      if (nav) {
+        nav.setAttribute("data-scrolled", window.scrollY > 14 ? "true" : "false");
+      }
+    };
+    syncHeaderElevation();
+    if (window.__clarifyHeaderBound) return;
+    window.__clarifyHeaderBound = true;
+    document.addEventListener("click", (event) => {
+      const openMenu = document.querySelector("details[data-mobile-nav][open]");
+      if (!openMenu) return;
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        (target.closest("details[data-mobile-nav] a") ||
+          !openMenu.contains(target))
+      ) {
+        openMenu.removeAttribute("open");
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      const openMenu = document.querySelector("details[data-mobile-nav][open]");
+      if (!openMenu) return;
+      const focusWasInside = openMenu.contains(document.activeElement);
+      openMenu.removeAttribute("open");
+      // The focused link is hidden now; hand focus back to the menu button instead of <body>.
+      if (focusWasInside) {
+        openMenu.querySelector("summary")?.focus();
+      }
+    });
+    window.addEventListener("scroll", syncHeaderElevation, { passive: true });
+  })();
+</script>

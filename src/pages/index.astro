@@ -1,0 +1,46 @@
+---
+import { getProductConfig } from "@/data";
+import { DEFAULT_LOCALE } from "@/data/schema";
+import { buildPageSeoMeta } from "@/lib/seo";
+import "@/styles/global.css";
+
+const vi = getProductConfig("vi");
+const target = `/${DEFAULT_LOCALE}`;
+const meta = buildPageSeoMeta({
+  locale: "vi",
+  pathname: "",
+  title: vi.seoTitle,
+  description: vi.seoDescription,
+});
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    {
+      meta.alternates && (
+        <>
+          <link rel="canonical" href={meta.alternates.vi} />
+          <link rel="alternate" hreflang="vi" href={meta.alternates.vi} />
+          <link rel="alternate" hreflang="en" href={meta.alternates.en} />
+          <link rel="alternate" hreflang="x-default" href={meta.alternates.xDefault} />
+        </>
+      )
+    }
+    <noscript><meta http-equiv="refresh" content={`0;url=${target}`} /></noscript>
+    <script is:inline define:vars={{ target }}>
+      // Keep ?query and #hash, so shared links like /#faq land on the same section.
+      window.location.replace(target + window.location.search + window.location.hash);
+    </script>
+  </head>
+  <body class="flex min-h-screen items-center justify-center p-6 text-center text-sm text-[#515154]">
+    <p>
+      Đang chuyển đến Clarify (<a href="/vi" class="font-semibold text-[#0071E3] underline">Tiếng Việt</a> ·{" "}
+      <a href="/en" class="font-semibold text-[#0071E3] underline">English</a>)...
+    </p>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+# The workflow only reads the repository: no job logs in to a registry, pushes, tags or publishes. The owner pushes the
+# image to GHCR from a clean, tagged tree with make ghcr-push, as for nookbar-web.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Node 24, the line the Dockerfile builds with; corepack then gives pnpm the version package.json names.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: Enable corepack
+        run: corepack enable
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint, type-check, build, test with coverage and test the built pages
+        run: make check
+      - name: GHCR release dry run for the version in package.json
+        run: ./scripts/release-ghcr.sh "$(node -p "require('./package.json').version")" --dry-run
+
+  image:
+    runs-on: ubuntu-latest
+    needs: verify
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image, run it and check health, cache headers and the non-root user
+        run: ./scripts/smoke-image.sh

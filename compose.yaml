@@ -1,0 +1,13 @@
+services:
+  clarify-web:
+    image: ghcr.io/lucasvu1302/clarify-web:${IMAGE_TAG:-latest}
+    container_name: clarify-web
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-4321}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/health || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

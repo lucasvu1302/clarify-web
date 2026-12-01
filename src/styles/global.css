@@ -1,0 +1,386 @@
+@import "tailwindcss";
+
+:root {
+  /* Apple Clean Light & Frosted Glass + Monochrome Single-Accent (#0071e3) */
+  --clarify-bg-canvas: #f5f5f7;
+  --clarify-bg-elevated: #ffffff;
+  --clarify-bg-card: #ffffff;
+  --clarify-bg-subtle: #f2f2f7;
+  --clarify-border-subtle: rgba(29, 29, 31, 0.08);
+  --clarify-border-strong: rgba(0, 113, 227, 0.34);
+  --clarify-text-primary: #1d1d1f;
+  --clarify-text-secondary: #515154;
+  --clarify-text-muted: #6e6e73;
+  --clarify-accent: #0071e3;
+  --clarify-accent-soft: rgba(0, 113, 227, 0.08);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  background-color: var(--clarify-bg-canvas);
+  color: var(--clarify-text-primary);
+  color-scheme: light;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--clarify-bg-canvas);
+  background-image: radial-gradient(
+    ellipse 85% 42% at 50% -10%,
+    #ffffff 0%,
+    rgba(0, 113, 227, 0.045) 46%,
+    transparent 72%
+  );
+  color: var(--clarify-text-primary);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Inter", system-ui, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Crisp Apple Frosted White Glass Card */
+.clarify-glass,
+.clarify-bento-card {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.9) 100%
+  );
+  border: 1px solid var(--clarify-border-subtle);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.9) inset,
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 18px 40px -18px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(20px);
+}
+
+.clarify-bento-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease,
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.clarify-bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    320px circle at var(--card-mouse-x, 50%) var(--card-mouse-y, 0%),
+    rgba(0, 113, 227, 0.055),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 240ms ease;
+  pointer-events: none;
+}
+
+.clarify-bento-card:hover::before {
+  opacity: 1;
+}
+
+.clarify-bento-card:hover {
+  border-color: rgba(0, 113, 227, 0.28);
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 0 #ffffff inset,
+    0 22px 48px -20px rgba(15, 23, 42, 0.12);
+}
+
+/* Bright Daylight macOS Desktop Stage */
+.clarify-macos-stage {
+  background: radial-gradient(
+    120% 90% at 50% 0%,
+    #ffffff 0%,
+    #eaf0f8 52%,
+    #dfe7f2 100%
+  );
+  border: 1px solid rgba(29, 29, 31, 0.08);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.95) inset;
+}
+
+/* Anodized Silver-White MacBook Display Frame */
+.clarify-stage-shell {
+  background: #ffffff;
+  border: 1px solid rgba(29, 29, 31, 0.1);
+  box-shadow:
+    0 1px 0 0 #ffffff inset,
+    0 32px 80px -24px rgba(15, 23, 42, 0.16);
+}
+
+.clarify-btn-primary {
+  background-color: #1d1d1f;
+  border: 1px solid transparent;
+  color: #ffffff;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.2) inset,
+    0 10px 24px -10px rgba(29, 29, 31, 0.36);
+  transition:
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.clarify-btn-primary:hover {
+  background-color: #0071e3;
+  transform: translateY(-1px);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.28) inset,
+    0 14px 28px -10px rgba(0, 113, 227, 0.4);
+}
+
+.clarify-btn-primary:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.clarify-btn-secondary {
+  background-color: #ffffff;
+  border: 1px solid rgba(29, 29, 31, 0.14);
+  color: #1d1d1f;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.clarify-btn-secondary:hover {
+  background-color: #f2f2f7;
+  border-color: rgba(29, 29, 31, 0.26);
+}
+
+.clarify-grid-backdrop {
+  background-image: radial-gradient(
+    rgba(29, 29, 31, 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+
+.clarify-trust-pill {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(29, 29, 31, 0.09);
+  box-shadow:
+    0 1px 0 0 #ffffff inset,
+    0 8px 20px -12px rgba(15, 23, 42, 0.1);
+  backdrop-filter: blur(14px);
+}
+
+details.clarify-mobile-menu > summary {
+  list-style: none;
+}
+
+details.clarify-mobile-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.clarify-pill-rail {
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.clarify-pill-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sticky Header Scroll Elevation */
+.clarify-header-pill {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.clarify-header-pill[data-scrolled="true"] {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-color: rgba(0, 113, 227, 0.18);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.95) inset,
+    0 16px 40px -10px rgba(15, 23, 42, 0.12);
+}
+
+/* Optical Daylight Choreography Keyframes (Restrained Apple Expo-Out Physics) */
+@keyframes clarify-aura-drift {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(2%, 2%, 0) scale(1.04);
+  }
+}
+
+@keyframes clarify-hero-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes clarify-panel-swap {
+  from {
+    opacity: 0.58;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes clarify-card-enter {
+  from {
+    opacity: 0.72;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes clarify-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes clarify-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.clarify-aura-orb-primary {
+  animation: clarify-aura-drift 20s ease-in-out infinite alternate;
+}
+
+.clarify-hero-stagger {
+  animation: clarify-hero-enter 460ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+.clarify-panel-swap {
+  animation: clarify-panel-swap 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.clarify-card-enter {
+  animation: clarify-card-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Yield transform transitions cleanly when GSAP page choreography is active */
+html[data-gsap-active="true"] .clarify-bento-card {
+  transition:
+    border-color 220ms ease,
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-gsap-active="true"] .clarify-bento-card:hover {
+  transform: none;
+}
+
+html[data-gsap-active="true"].clarify-motion-ready [data-arch-step] {
+  transition: opacity 460ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.clarify-backdrop-in {
+  animation: clarify-backdrop-in 160ms ease-out both;
+}
+
+.clarify-modal-in {
+  animation: clarify-modal-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+details[open] > .clarify-faq-panel {
+  animation: clarify-panel-swap 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Progressive 0-JS-safe Scroll Reveal */
+html.clarify-motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity 460ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.clarify-motion-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html[data-gsap-active="true"].clarify-motion-ready .clarify-bento-card.is-visible {
+  transition:
+    opacity 460ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease,
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .clarify-aura-orb-primary,
+  .clarify-hero-stagger,
+  .clarify-panel-swap,
+  .clarify-card-enter,
+  .clarify-backdrop-in,
+  .clarify-modal-in,
+  details[open] > .clarify-faq-panel {
+    animation: none !important;
+  }
+
+  html.clarify-motion-ready [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Printing or saving a PDF must not leave sections that were never scrolled into view blank (WP11). */
+@media print {
+  html.clarify-motion-ready [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Keyboard users skip the sticky header: hidden until it receives focus (WP12). */
+.clarify-skip-link {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 60;
+  transform: translateY(-200%);
+  border-radius: 9999px;
+  background-color: #ffffff;
+  padding: 0.5rem 1rem;
+  color: var(--clarify-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+}
+
+.clarify-skip-link:focus,
+.clarify-skip-link:focus-visible {
+  transform: translateY(0);
+}

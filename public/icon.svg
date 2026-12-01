@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="clarify-ink" x1="64" y1="8" x2="64" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E2536" />
+      <stop offset="52%" stop-color="#131926" />
+      <stop offset="100%" stop-color="#0B101B" />
+    </linearGradient>
+    <radialGradient id="clarify-aura" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(64 58) rotate(90) scale(48)">
+      <stop offset="0%" stop-color="#3898FF" stop-opacity="0.34" />
+      <stop offset="65%" stop-color="#0071E3" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#0B101B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="clarify-ring" x1="28" y1="26" x2="100" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#64B5FF" />
+      <stop offset="50%" stop-color="#3898FF" />
+      <stop offset="100%" stop-color="#0071E3" />
+    </linearGradient>
+    <linearGradient id="clarify-bezel" x1="20" y1="20" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#3898FF" stop-opacity="0.16" />
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#clarify-ink)" />
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#clarify-aura)" />
+  <rect x="9" y="9" width="110" height="110" rx="27" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1.75" />
+  <g data-optical-bezel="true">
+    <circle cx="64" cy="64" r="45" stroke="url(#clarify-bezel)" stroke-width="1.25" />
+    <circle cx="64" cy="64" r="24.5" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 4" />
+    <path d="M64 16.5V21M64 107V111.5M16.5 64H21M107 64H111.5M30.4 30.4L33.6 33.6M94.4 94.4L97.6 97.6M97.6 30.4L94.4 33.6M33.6 94.4L30.4 97.6" stroke="#64B5FF" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round" />
+  </g>
+  <circle cx="64" cy="64" r="34" stroke="url(#clarify-ring)" stroke-width="7.5" />
+  <path d="M64 41L68.8 59.2L87 64L68.8 68.8L64 87L59.2 68.8L41 64L59.2 59.2L64 41Z" fill="#FFFFFF" />
+  <circle cx="91" cy="37" r="5.2" fill="#3898FF" stroke="#FFFFFF" stroke-width="1.5" />
+</svg>

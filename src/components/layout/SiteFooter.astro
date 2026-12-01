@@ -1,0 +1,166 @@
+---
+import DownloadCta from "@/components/ui/DownloadCta.astro";
+import { getProductConfig } from "@/data";
+import type { Locale } from "@/data/schema";
+import { resolveDownloadCta, resolveSourceUrl } from "@/lib/release-cta";
+
+interface Props {
+  locale: Locale;
+  pathname?: string;
+}
+
+const { locale, pathname = "" } = Astro.props;
+const cleanPath = !pathname || pathname === "/" ? "" : pathname.replace(/\/+$/, "");
+const config = getProductConfig(locale);
+const coreFeatures = config.features.slice(0, 5);
+const isVi = locale === "vi";
+const downloadCta = resolveDownloadCta(
+  config.release,
+  config.labels.primaryCta,
+  config.labels.comingSoonLabel,
+);
+const sourceUrl = resolveSourceUrl(config.release);
+---
+
+<footer class="mt-24 border-t border-black/[0.08] bg-white py-16">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="grid gap-8 sm:grid-cols-3 lg:grid-cols-5 lg:gap-10">
+      <div class="space-y-4 sm:col-span-3 lg:col-span-2">
+        <a
+          href={`/${locale}`}
+          class="inline-flex items-center gap-2.5 text-sm font-bold tracking-tight text-[#1d1d1f]"
+        >
+          <img
+            src="/icon.svg"
+            alt=""
+            width="24"
+            height="24"
+            class="h-6 w-6 rounded-[7px]"
+          />
+          <span>
+            {config.productName} {config.version} · {config.operatingSystem}
+          </span>
+        </a>
+        <p class="max-w-sm text-xs leading-relaxed text-[#515154]">
+          {config.labels.footerNote}
+        </p>
+        <div class="flex items-center gap-2 pt-1">
+          <a
+            href={`/vi${cleanPath}`}
+            hreflang="vi"
+            lang="vi"
+            class={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+              isVi
+                ? "bg-[#1d1d1f] text-white"
+                : "border border-black/10 bg-[#f5f5f7] text-[#515154] hover:text-[#1d1d1f]"
+            }`}
+          >
+            Tiếng Việt
+          </a>
+          <a
+            href={`/en${cleanPath}`}
+            hreflang="en"
+            lang="en"
+            class={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+              !isVi
+                ? "bg-[#1d1d1f] text-white"
+                : "border border-black/10 bg-[#f5f5f7] text-[#515154] hover:text-[#1d1d1f]"
+            }`}
+          >
+            English
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <div class="text-xs font-semibold tracking-wider text-[#1d1d1f] uppercase">
+          {isVi ? "Sản phẩm" : "Product"}
+        </div>
+        <ul class="mt-3.5 space-y-2.5 text-xs text-[#515154]">
+          <li>
+            <a href={`/${locale}/features`} class="transition hover:text-[#0071E3]">
+              {config.labels.navFeatures}
+            </a>
+          </li>
+          <li>
+            <a href={`/${locale}#safety`} class="transition hover:text-[#0071E3]">
+              {config.labels.navSafety}
+            </a>
+          </li>
+          <li>
+            <a href={`/${locale}#faq`} class="transition hover:text-[#0071E3]">
+              FAQ
+            </a>
+          </li>
+          <li>
+            <a href="/sitemap.xml" class="transition hover:text-[#0071E3]">
+              Sitemap
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="text-xs font-semibold tracking-wider text-[#1d1d1f] uppercase">
+          {isVi ? "Phân hệ cốt lõi" : "Core Modules"}
+        </div>
+        <ul class="mt-3.5 space-y-2.5 text-xs text-[#515154]">
+          {
+            coreFeatures.map((item) => (
+              <li>
+                <a
+                  href={`/${locale}/features/${item.slug}`}
+                  class="transition hover:text-[#0071E3]"
+                >
+                  {item.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <div class="text-xs font-semibold tracking-wider text-[#1d1d1f] uppercase">
+          {isVi ? "Hệ sinh thái" : "Ecosystem"}
+        </div>
+        <ul class="mt-3.5 space-y-2.5 text-xs text-[#515154]">
+          {
+            config.ecosystem.map((app) => (
+              <li>
+                <a
+                  href={app.href}
+                  rel="noopener noreferrer"
+                  class="transition hover:text-[#0071E3]"
+                >
+                  {app.name}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <DownloadCta
+              cta={downloadCta}
+              class="inline-flex items-center gap-1 font-semibold text-[#0071E3] hover:underline"
+            />
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col items-start justify-between gap-3 border-t border-black/[0.07] pt-6 text-xs text-[#6e6e73] sm:flex-row sm:items-center">
+      <span>© 2026 Lucas Vu · Clarify · {config.operatingSystem}</span>
+      {
+        sourceUrl && (
+          <a
+            href={sourceUrl}
+            rel="noopener noreferrer"
+            class="transition hover:text-[#1d1d1f]"
+          >
+            GitHub
+          </a>
+        )
+      }
+    </div>
+  </div>
+</footer>
