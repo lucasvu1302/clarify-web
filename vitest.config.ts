@@ -2,12 +2,13 @@ import path from "node:path";
 import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
-  esbuild: {
-    jsx: "automatic",
+  // Vite 8 compiles TypeScript and JSX with Oxc and ignores esbuild options.
+  oxc: {
+    jsx: { runtime: "automatic" },
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
   test: {

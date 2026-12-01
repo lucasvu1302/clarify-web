@@ -470,3 +470,113 @@ describe("ShowcasePlayer playback recovery, lazy media and accessible control (S
     }
   });
 });
+
+describe("ShowcasePlayer paths Vitest 4 counts as branches (SPEC-CLARIFY-2026-12-01-005 R2)", () => {
+  // A mocked play() never starts jsdom's playback, so `paused` stays true; a clip that already plays needs it false.
+  function markPlaying(video: HTMLVideoElement) {
+    Object.defineProperty(video, "paused", { configurable: true, get: () => false });
+  }
+
+  function renderInView(io: ReturnType<typeof installIo>): HTMLVideoElement {
+    const view = render(<ShowcasePlayer variant="feature" locale="en" featureSlug="checkup" title="Checkup" />);
+    io.fire(true);
+    return view.container.querySelector("video") as HTMLVideoElement;
+  }
+
+  it("shows Play when play() rejects with an error that is not a DOMException", async () => {
+    const io = installIo();
+    const playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockImplementation(() => Promise.reject(new Error("decoder crashed")));
+    const pauseSpy = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    try {
+      renderInView(io);
+      await waitFor(() => expect(playSpy).toHaveBeenCalledTimes(1));
+      expect(await screen.findByRole("button", { name: "Play showcase" })).toBeInTheDocument();
+    } finally {
+      playSpy.mockRestore();
+      pauseSpy.mockRestore();
+      io.restore();
+    }
+  });
+
+  it("does not call play() again on canplay while the clip already plays", async () => {
+    const io = installIo();
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
+    const pauseSpy = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    try {
+      const video = renderInView(io);
+      await waitFor(() => expect(playSpy).toHaveBeenCalledTimes(1));
+      // A paused clip resumes on canplay, while a clip that already plays gets no second request.
+      act(() => {
+        fireEvent.canPlay(video);
+      });
+      expect(playSpy).toHaveBeenCalledTimes(2);
+      markPlaying(video);
+      act(() => {
+        fireEvent.canPlay(video);
+      });
+      expect(playSpy).toHaveBeenCalledTimes(2);
+    } finally {
+      playSpy.mockRestore();
+      pauseSpy.mockRestore();
+      io.restore();
+    }
+  });
+
+  it("reloads only once when the video errors twice", async () => {
+    const io = installIo();
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
+    const pauseSpy = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    const loadSpy = vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+    try {
+      const video = renderInView(io);
+      await waitFor(() => expect(playSpy).toHaveBeenCalledTimes(1));
+      act(() => {
+        fireEvent.error(video);
+      });
+      expect(loadSpy).toHaveBeenCalledTimes(1);
+      act(() => {
+        fireEvent.error(video);
+      });
+      expect(loadSpy).toHaveBeenCalledTimes(1);
+      expect(playSpy).toHaveBeenCalledTimes(2);
+    } finally {
+      playSpy.mockRestore();
+      pauseSpy.mockRestore();
+      loadSpy.mockRestore();
+      io.restore();
+    }
+  });
+
+  it("does not call play() again when the tab returns while the clip already plays", async () => {
+    const io = installIo();
+    const visibility = Object.getOwnPropertyDescriptor(document, "visibilityState");
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
+    const pauseSpy = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    try {
+      const video = renderInView(io);
+      await waitFor(() => expect(playSpy).toHaveBeenCalledTimes(1));
+      // A paused clip resumes when the tab returns, while a clip that already plays gets no second request.
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      expect(playSpy).toHaveBeenCalledTimes(2);
+      markPlaying(video);
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      expect(playSpy).toHaveBeenCalledTimes(2);
+    } finally {
+      if (visibility) {
+        Object.defineProperty(document, "visibilityState", visibility);
+      } else {
+        Reflect.deleteProperty(document, "visibilityState");
+      }
+      playSpy.mockRestore();
+      pauseSpy.mockRestore();
+      io.restore();
+    }
+  });
+});

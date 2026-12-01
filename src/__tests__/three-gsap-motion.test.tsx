@@ -539,4 +539,147 @@ describe("GSAP choreography follows Reduce Motion and releases removed cards (SP
       pauseSpy.mockRestore();
     }
   });
+
+  it("stays active without matchMedia and ignores pointer events from a text node (SPEC-CLARIFY-2026-12-01-005 R2)", () => {
+    // ScrollTrigger reads matchMedia when it first registers. Register it first, so this test checks only the
+    // choreography's own reduced-motion check, whatever ran before it.
+    gsap.registerPlugin(ScrollTrigger);
+    const originalMatchMedia = window.matchMedia;
+    // A listener that throws reaches the page as an error event, not as an exception from dispatchEvent.
+    const errors: unknown[] = [];
+    const onError = (event: ErrorEvent) => {
+      errors.push(event.error);
+      event.preventDefault();
+    };
+    window.addEventListener("error", onError);
+    Object.defineProperty(window, "matchMedia", { value: undefined, configurable: true, writable: true });
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const label = document.createTextNode("Storage Map");
+    host.appendChild(label);
+    let handle: ReturnType<typeof mountGsapPageChoreography> | undefined;
+    try {
+      handle = mountGsapPageChoreography(host);
+      expect(handle.isActive).toBe(true);
+      label.dispatchEvent(new MouseEvent("pointermove", { bubbles: true, clientX: 10, clientY: 10 }));
+      label.dispatchEvent(new MouseEvent("pointerout", { bubbles: true }));
+      expect(errors).toEqual([]);
+      expect(handle.trackedCardCount).toBe(0);
+    } finally {
+      handle?.dispose();
+      host.remove();
+      window.removeEventListener("error", onError);
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it("leaves a card it never tilted alone on pointerout, and skips a tilted card that left the page when it disposes (SPEC-CLARIFY-2026-12-01-005 R2)", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const untouched = cardAt(host);
+    const tilted = cardAt(host);
+    const errors: unknown[] = [];
+    const onError = (event: ErrorEvent) => {
+      errors.push(event.error);
+      event.preventDefault();
+    };
+    window.addEventListener("error", onError);
+    const setSpy = vi.spyOn(gsap, "set");
+    let handle: ReturnType<typeof mountGsapPageChoreography> | undefined;
+    let disposed = false;
+    try {
+      handle = mountGsapPageChoreography(host, { reducedMotion: false });
+      untouched.dispatchEvent(new MouseEvent("pointerout", { bubbles: true }));
+      expect(errors).toEqual([]);
+      expect(gsap.getTweensOf(untouched)).toHaveLength(0);
+
+      hover(tilted);
+      expect(handle.trackedCardCount).toBe(1);
+      tilted.remove();
+      setSpy.mockClear();
+      handle.dispose();
+      disposed = true;
+      expect(setSpy.mock.calls.some(([target]) => target === tilted)).toBe(false);
+    } finally {
+      if (!disposed) {
+        handle?.dispose();
+      }
+      setSpy.mockRestore();
+      window.removeEventListener("error", onError);
+      host.remove();
+    }
+  });
+
+  it("leaves the cards' entrance to GSAP when filters reset from another category (SPEC-CLARIFY-2026-12-01-005 R2)", () => {
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
+    const pauseSpy = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    const config = getProductConfig("en");
+    const hasEntrance = (card: Element) => card.classList.contains("clarify-card-enter");
+    try {
+      const view = render(<FeaturesBentoIsland config={config} />);
+      const cards = () => Array.from(view.container.querySelectorAll(".clarify-bento-card"));
+      document.documentElement.setAttribute("data-gsap-active", "true");
+      fireEvent.click(screen.getByRole("button", { name: config.labels.categoryLabels["security-privacy"] }));
+      fireEvent.change(screen.getByRole("searchbox"), { target: { value: "no-such-module" } });
+      expect(cards()).toHaveLength(0);
+      // Reset brings the category back to all, which GSAP animates, so no card also gets the CSS entrance.
+      fireEvent.click(screen.getByRole("button", { name: config.labels.resetFiltersLabel }));
+      expect(cards()).toHaveLength(10);
+      expect(cards().some(hasEntrance)).toBe(false);
+      view.unmount();
+    } finally {
+      document.documentElement.removeAttribute("data-gsap-active");
+      playSpy.mockRestore();
+      pauseSpy.mockRestore();
+    }
+  });
+});
+
+describe("Optical prism island paths Vitest 4 counts as branches (SPEC-CLARIFY-2026-12-01-005 R2)", () => {
+  it("ignores an observer callback with no entry, and treats a zero pixel ratio as 1", async () => {
+    const originalMatchMedia = window.matchMedia;
+    const originalIO = globalThis.IntersectionObserver;
+    const pixelRatio = Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
+    let observerCb: ((entries: Array<{ isIntersecting: boolean }>) => void) | null = null;
+    globalThis.IntersectionObserver = class {
+      constructor(cb: (entries: Array<{ isIntersecting: boolean }>) => void) {
+        observerCb = cb;
+      }
+      observe() {}
+      disconnect() {}
+    } as unknown as typeof IntersectionObserver;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    try {
+      const renderer = makeMockRenderer();
+      const view = render(<OpticalPrismCanvasIsland createRenderer={() => renderer} />);
+      await waitFor(() => expect(observerCb).not.toBeNull());
+
+      // An observer callback that carries no entry changes nothing.
+      expect(() =>
+        act(() => {
+          observerCb?.([]);
+        }),
+      ).not.toThrow();
+      expect(view.container.querySelector('canvas[data-three-optical-canvas="true"]')).not.toBeNull();
+
+      // A browser that reports a device pixel ratio of 0 renders at 1.
+      Object.defineProperty(window, "devicePixelRatio", { value: 0, configurable: true, writable: true });
+      vi.mocked(renderer.setPixelRatio).mockClear();
+      fireEvent(window, new Event("resize"));
+      expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(1);
+      view.unmount();
+    } finally {
+      if (pixelRatio) {
+        Object.defineProperty(window, "devicePixelRatio", pixelRatio);
+      }
+      window.matchMedia = originalMatchMedia;
+      globalThis.IntersectionObserver = originalIO;
+    }
+  });
 });

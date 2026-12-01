@@ -628,3 +628,34 @@ describe("Review notes on the copy guard, release copy and helper lifetime (SPEC
     }
   });
 });
+
+describe("Validation paths Vitest 4 counts as branches (SPEC-CLARIFY-2026-12-01-005 R2)", () => {
+  const vi = getProductConfig("vi");
+  const en = getProductConfig("en");
+  const ready = (config: ProductConfig, downloadUrl: string): ProductConfig => ({
+    ...config,
+    release: { status: "available", downloadUrl, githubUrl: "https://github.com/example/clarify" },
+    labels: {
+      ...config.labels,
+      macRequirement: config.locale === "vi" ? "Yêu cầu macOS 26.0 trở lên" : "Requires macOS 26.0 or later",
+      bottomCtaSubtitle:
+        config.locale === "vi" ? "Bản dựng cho macOS 26 Tahoe." : "The universal macOS 26 Tahoe build.",
+    },
+  });
+
+  it("rejects vi and en releases that are each valid but differ", () => {
+    const url = "https://example.com/Clarify.dmg";
+    expect(() => validateBilingualConfigs(ready(vi, url), ready(en, url))).not.toThrow();
+    expect(() =>
+      validateBilingualConfigs(ready(vi, url), ready(en, "https://example.com/Clarify-1.0.1.dmg")),
+    ).toThrow("vi and en must share the same release state and URLs");
+  });
+
+  it("reads only text in a config: a null value neither breaks nor hides the copy guard", () => {
+    const withNull = { ...en, releaseNote: null } as unknown as ProductConfig;
+    expect(() => assertClarifyTruthfulCopy([withNull])).not.toThrow();
+    expect(() =>
+      assertClarifyTruthfulCopy([{ ...withNull, seoDescription: "Clarify empties the Trash automatically." }]),
+    ).toThrow(/Truthful copy violation/);
+  });
+});
