@@ -18,9 +18,9 @@ pnpm dev              # http://localhost:4321 -> /vi
 make check            # lint + typecheck + test + static build
 ```
 
-## Production Docker (`nginxinc/nginx-unprivileged:1.30-alpine`) & GHCR Releases
+## Production Docker (`nginx/nginx-unprivileged:1.30-alpine`) & GHCR Releases
 
-The production container builds static HTML/CSS/JS in `node:24-alpine` (on the build machine's platform) and serves `dist/` from `nginxinc/nginx-unprivileged:1.30-alpine`, both pinned by digest and kept current by Dependabot. nginx runs as uid 101 on port `8080` with a `/api/health` endpoint, and the image holds no Node runtime or source code. Most of the image is the ~70 MB of showcase videos in `public/videos`; measure it with `docker image ls` after a build. HTML is served with `Cache-Control: no-cache`, hashed `/_astro/` assets as immutable for a year, and `/videos/` for 7 days.
+The production container builds static HTML/CSS/JS in `node:24-alpine` (on the build machine's platform) and serves `dist/` from `nginx/nginx-unprivileged:1.30-alpine`, the stable nginx line, both pinned by digest and kept current by Dependabot. The older `nginxinc/` namespace no longer receives updates. nginx runs as uid 101 on port `8080` with a `/api/health` endpoint, and the image holds no Node runtime or source code. Most of the image is the ~70 MB of showcase videos in `public/videos`; measure it with `docker image ls` after a build. HTML is served with `Cache-Control: no-cache`, hashed `/_astro/` assets as immutable for a year, and `/videos/` for 7 days.
 
 ```bash
 # Build the image locally, run it and check health, cache headers and the non-root user (never pushes):

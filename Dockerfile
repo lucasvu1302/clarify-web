@@ -21,8 +21,9 @@ ENV PUBLIC_SITE_URL=${PUBLIC_SITE_URL}
 
 RUN pnpm build
 
-# nginx 1.30 (stable) from NGINX Inc., built to run without root and listening on 8080.
-FROM nginxinc/nginx-unprivileged:1.30-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03 AS runner
+# nginx 1.30 (stable) from NGINX Inc., built to run without root and listening on 8080. The image comes from the nginx
+# namespace on Docker Hub: the older nginxinc one stopped receiving updates in October 2026 and stays at nginx 1.30.6.
+FROM nginx/nginx-unprivileged:1.30-alpine@sha256:00dd7b9d89a7683b2681184cbaa9535aa98d93d3a138ddd9ad323a16f000e35c AS runner
 
 ARG APP_VERSION=0.1.0
 ARG VCS_REF=local

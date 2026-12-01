@@ -682,4 +682,37 @@ describe("Optical prism island paths Vitest 4 counts as branches (SPEC-CLARIFY-2
       globalThis.IntersectionObserver = originalIO;
     }
   });
+
+  it("draws without an IntersectionObserver and keeps following resizes (SPEC-CLARIFY-2026-12-01-007)", async () => {
+    // The scene loads with a dynamic import. A test that unmounts as soon as the module starts loading reaches the
+    // observer check only when the machine is idle, so this test waits for the scene itself.
+    const originalMatchMedia = window.matchMedia;
+    const io = Object.getOwnPropertyDescriptor(globalThis, "IntersectionObserver");
+    Reflect.deleteProperty(globalThis, "IntersectionObserver");
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    try {
+      const renderer = makeMockRenderer();
+      const view = render(<OpticalPrismCanvasIsland createRenderer={() => renderer} />);
+      // Once the scene has set up, a resize reaches the renderer.
+      await waitFor(() => {
+        vi.mocked(renderer.setPixelRatio).mockClear();
+        fireEvent(window, new Event("resize"));
+        expect(renderer.setPixelRatio).toHaveBeenCalled();
+      });
+      expect(view.container.querySelector('canvas[data-three-optical-canvas="true"]')).not.toBeNull();
+      view.unmount();
+      expect(renderer.disposed).toBe(true);
+    } finally {
+      window.matchMedia = originalMatchMedia;
+      if (io) {
+        Object.defineProperty(globalThis, "IntersectionObserver", io);
+      }
+    }
+  });
 });

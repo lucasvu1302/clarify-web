@@ -69,9 +69,12 @@ describe("Docker nginx:alpine runtime image, /videos/ caching & GHCR release scr
       expect(cacheLines[0]).not.toContain("always");
     }
 
-    // WI2: maintained nginx 1.30 base, pinned by digest, running as uid 101; WI12: builder runs on the build platform
+    // WI2: maintained nginx 1.30 stable base, pinned by digest, running as uid 101; WI12: builder runs on the build
+    // platform. The nginxinc/ namespace stopped updating in October 2026, so the base comes from nginx/
+    // (SPEC-CLARIFY-2026-12-01-007 R3).
     expect(dockerfile).toMatch(/^FROM --platform=\$BUILDPLATFORM node:24-alpine@sha256:[0-9a-f]{64} AS builder$/m);
-    expect(dockerfile).toMatch(/^FROM nginxinc\/nginx-unprivileged:1\.30-alpine@sha256:[0-9a-f]{64} AS runner$/m);
+    expect(dockerfile).toMatch(/^FROM nginx\/nginx-unprivileged:1\.30-alpine@sha256:[0-9a-f]{64} AS runner$/m);
+    expect(dockerfile).not.toContain("nginxinc/");
     expect(dockerfile).toMatch(/^USER 101$/m);
     expect(dockerfile).not.toContain("nginx:1.27");
 
@@ -79,6 +82,14 @@ describe("Docker nginx:alpine runtime image, /videos/ caching & GHCR release scr
     for (const ecosystem of ["docker", "npm", "github-actions"]) {
       expect(dependabot).toContain(`package-ecosystem: ${ecosystem}`);
     }
+    // Dependabot keeps nginx on the 1.30 stable line, and @types/node on the Node 24 line that CI and the image run,
+    // each with its reason in a comment (SPEC-CLARIFY-2026-12-01-007 R4).
+    expect(dependabot).toMatch(
+      /# nginx[^\n]*stable[^\n]*\n\s+- dependency-name: nginx\/nginx-unprivileged\n\s+update-types:\n\s+- version-update:semver-minor\n\s+- version-update:semver-major\n/,
+    );
+    expect(dependabot).toMatch(
+      /# @types\/node[^\n]*24[^\n]*\n\s+- dependency-name: "@types\/node"\n\s+update-types:\n\s+- version-update:semver-major\n/,
+    );
 
     // WI9: the README states no unmeasured image size
     const readme = fs.readFileSync(path.join(webRoot, "README.md"), "utf8");

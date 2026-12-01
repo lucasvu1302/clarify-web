@@ -1,9 +1,12 @@
 # Dependabot opens grouped pull requests into develop (the default branch, so target-branch is omitted and security
 # updates remain active) once a week, for a release at least three days old; security updates are not delayed:
 # - npm: package.json and pnpm-lock.yaml. Minor and patch updates come in one pull request per dependency type, and
-#   each major update in its own.
+#   each major update in its own. @types/node stays on the 24 line that CI and the image build use, so its types never
+#   offer an API Node 24 lacks.
 # - docker: the Dockerfile's base images, pinned by digest. node stays on the 24 line that CI runs
-#   (.github/workflows/ci.yml), so a new Node.js major is a change of its own.
+#   (.github/workflows/ci.yml), so a new Node.js major is a change of its own. nginx stays on the 1.30 stable line (even
+#   minors are stable, odd ones mainline): only new digests of 1.30-alpine come, and the next stable line is moved by
+#   hand together with the pin in src/__tests__/docker-ghcr.test.ts.
 # - github-actions: the SHA-pinned actions in .github/workflows.
 # pnpm itself (packageManager in package.json, which corepack reads) is not a dependency Dependabot reads: move it by
 # hand.
@@ -21,6 +24,11 @@ updates:
       include: scope
     labels:
       - dependencies
+    ignore:
+      # @types/node follows Node 24, which CI and the image build use.
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
     groups:
       production:
         dependency-type: production
@@ -48,6 +56,11 @@ updates:
     ignore:
       - dependency-name: node
         update-types:
+          - version-update:semver-major
+      # nginx stays on the 1.30 stable line; 1.31 and other odd minors are mainline.
+      - dependency-name: nginx/nginx-unprivileged
+        update-types:
+          - version-update:semver-minor
           - version-update:semver-major
     groups:
       docker:
