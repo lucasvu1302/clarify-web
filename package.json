@@ -18,9 +18,9 @@
   "dependencies": {
     "@astrojs/react": "^7.1.9",
     "@tailwindcss/vite": "^4.1.0",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "gsap": "3.15.1",
-    "lucide-react": "^1.83.0",
+    "lucide-react": "^1.88.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.1.0",
