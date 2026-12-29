@@ -16,15 +16,15 @@
     "test:dist": "vitest run --config vitest.dist.config.ts"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.9",
+    "@astrojs/react": "^7.1.11",
     "@tailwindcss/vite": "^4.1.0",
-    "astro": "^7.4.13",
+    "astro": "^7.5.3",
     "gsap": "3.15.1",
-    "lucide-react": "^1.83.0",
+    "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.1.0",
-    "three": "0.187.0"
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -33,7 +33,7 @@
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.1.0",
-    "@types/three": "0.187.0",
+    "@types/three": "0.188.0",
     "@vitest/coverage-v8": "4.1.12",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
